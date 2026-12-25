@@ -1,0 +1,17 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: njire_owner
+      POSTGRES_PASSWORD: njire_owner
+      POSTGRES_DB: njire
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U njire_owner -d njire"]
+      interval: 5s
+      retries: 10
+volumes:
+  dbdata:

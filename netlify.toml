@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Only the live site sets up the database. Test builds of other branches leave it alone.
+[context.production]
+  command = "npm run db:deploy && npm run build"
