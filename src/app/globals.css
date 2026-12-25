@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f7f2;
+  --color-ink: #16241d;
+  --color-muted: #55645b;
+  --color-line: #d5dbd1;
+  --color-brand: #0b6b46;
+  --color-brand-dark: #075236;
+  --color-danger: #b3261e;
+  --color-brand-soft: #dcebdd;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
