@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Field, FieldError, Form, Select, Submit, TimeField } from "@/components/form";
-import { OwnerOnly, Page } from "@/components/page";
+import { OwnerOnly, Panel } from "@/components/ui/panel";
 import { workspaces } from "@/db/schema";
 import { inWorkspace } from "@/lib/session";
 import { categories, days, type OpeningHours } from "@/services/setup";
@@ -14,11 +14,11 @@ export default async function Business({ params }: PageProps<"/b/[workspaceId]/s
   });
   const hours = business.openingHours as OpeningHours;
   return (
-    <Page title="Business details" intro="Your agent uses these to answer questions about where you are and when you are open.">
+    <Panel className="max-w-2xl" title="Business details" intro="Your agent uses these to answer questions about where you are and when you are open.">
       {role !== "owner" ? (
         <OwnerOnly />
       ) : (
-        <Form action={saveProfile.bind(null, workspaceId)} className="max-w-xl">
+        <Form action={saveProfile.bind(null, workspaceId)}>
           <Field label="Business name" name="name" defaultValue={business.name} />
           <Select label="What do you sell?" name="category" options={categories} defaultValue={business.category ?? ""} />
           <Field label="City" name="city" defaultValue={business.city ?? ""} />
@@ -42,6 +42,6 @@ export default async function Business({ params }: PageProps<"/b/[workspaceId]/s
           <Submit>Save details</Submit>
         </Form>
       )}
-    </Page>
+    </Panel>
   );
 }

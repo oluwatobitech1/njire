@@ -1,5 +1,5 @@
 import { ImportForm } from "@/components/import-form";
-import { OwnerOnly, Page } from "@/components/page";
+import { OwnerOnly, Page, Panel } from "@/components/ui/panel";
 import { inWorkspace } from "@/lib/session";
 import { uploadProducts } from "../actions";
 
@@ -10,12 +10,15 @@ const example = [
   ["Beaded bag", "", "15,000", "13,500", ""],
 ];
 
+export const metadata = { title: "Upload products" };
+
 export default async function Import({ params }: PageProps<"/b/[workspaceId]/products/import">) {
   const { workspaceId } = await params;
   const owner = await inWorkspace(workspaceId, async (_tx, { role }) => role === "owner");
   return (
-    <Page title="Upload products" intro="Use one row for each size. A product with the same name as one you already have is updated.">
-      <div className="mb-8 max-w-xl overflow-x-auto">
+    <Page back={{ href: `/b/${workspaceId}/products`, label: "Products" }} title="Upload products" intro="Use one row for each size. A product with the same name as one you already have is updated.">
+      <Panel className="max-w-2xl">
+      <div className="mb-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-line">
@@ -41,6 +44,7 @@ export default async function Import({ params }: PageProps<"/b/[workspaceId]/pro
         <p className="mt-3 text-sm text-muted">You can also add columns named category and description.</p>
       </div>
       {owner ? <ImportForm action={uploadProducts.bind(null, workspaceId)} /> : <OwnerOnly />}
+      </Panel>
     </Page>
   );
 }

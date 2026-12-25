@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Field, Form, Select, Submit } from "@/components/form";
-import { OwnerOnly, Page, Section } from "@/components/page";
+import { OwnerOnly, Panel } from "@/components/ui/panel";
 import { bankAccounts, workspaces } from "@/db/schema";
 import { koboToInput } from "@/lib/format";
 import { inWorkspace } from "@/lib/session";
@@ -17,13 +17,13 @@ export default async function Money({ params }: PageProps<"/b/[workspaceId]/sett
   const limit = rules.discountLimit;
   if (role !== "owner")
     return (
-      <Page title="Money rules">
+      <Panel title="Money rules">
         <OwnerOnly />
-      </Page>
+      </Panel>
     );
   return (
-    <Page title="Money rules" intro="Every payment needs your approval before the customer gets bank details or a payment link.">
-      <Section title="Discount limit" intro="The most your agent may take off a product without asking you. It never goes below a product’s lowest price.">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <Panel title="Discount limit" intro="The most your agent may take off a product without asking you. It never goes below a product’s lowest price.">
         <Form action={saveDiscount.bind(null, workspaceId)}>
           <Select
             label="Limit by"
@@ -43,8 +43,8 @@ export default async function Money({ params }: PageProps<"/b/[workspaceId]/sett
           />
           <Submit>Save limit</Submit>
         </Form>
-      </Section>
-      <Section
+      </Panel>
+      <Panel
         title="Bank account for transfers"
         intro={bank ? `Saved account ending ${bank.lastFour}. Fill this in only to replace it.` : "Stored encrypted. Customers see it only after you approve their order."}
       >
@@ -54,7 +54,7 @@ export default async function Money({ params }: PageProps<"/b/[workspaceId]/sett
           <Field label="Account number" name="accountNumber" inputMode="numeric" autoComplete="off" />
           <Submit>{bank ? "Replace account" : "Save account"}</Submit>
         </Form>
-      </Section>
-    </Page>
+      </Panel>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, not, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Tx } from "@/db";
-import { approvals, contacts, memberships, orders } from "@/db/schema";
+import { approvals, contacts, customers, memberships, orderItems, orders } from "@/db/schema";
 import { enqueue } from "@/jobs/queue";
 import { audit } from "./audit";
 import { RuleError } from "./errors";
@@ -260,4 +260,37 @@ export async function expireUnpaidOrder(tx: Tx, orderId: string) {
   await tx.update(orders).set({ status: "draft", updatedAt: new Date() }).where(eq(orders.id, orderId));
   await audit(tx, { workspaceId: order.workspaceId, actor: "system", action: "order.offer_ended", target: orderId });
   return true;
+}
+
+export async function countPending(tx: Tx) {
+  return tx.$count(approvals, and(eq(approvals.status, "pending"), gt(approvals.expiresAt, sql`clock_timestamp()`)));
+}
+
+/** Requests with what the owner needs to decide: who, what, and how the price compares with their rules. */
+export async function listApprovals(tx: Tx, options: { pending: boolean; limit: number }) {
+  const waiting = and(eq(approvals.status, "pending"), gt(approvals.expiresAt, sql`clock_timestamp()`))!;
+  const rows = await tx
+    .select({ approval: approvals, order: orders, customer: customers.name })
+    .from(approvals)
+    .innerJoin(orders, eq(orders.id, approvals.orderId))
+    .innerJoin(customers, eq(customers.id, orders.customerId))
+    .where(options.pending ? waiting : not(waiting))
+    .orderBy(options.pending ? asc(approvals.expiresAt) : desc(approvals.createdAt))
+    .limit(options.limit);
+  const items = rows.length
+    ? await tx.select().from(orderItems).where(inArray(orderItems.orderId, rows.map((row) => row.order.id)))
+    : [];
+  return rows.map(({ approval, order, customer }) => ({
+    id: approval.id,
+    // The background worker may not have marked a late request yet.
+    status: approval.status === "pending" && !options.pending ? ("expired" as const) : approval.status,
+    createdAt: approval.createdAt,
+    decidedAt: approval.decidedAt,
+    expiresAt: approval.expiresAt,
+    goodsKobo: approval.counterGoodsKobo ?? termsSchema.parse(approval.details).goodsKobo,
+    terms: termsSchema.parse(approval.details),
+    order: { id: order.id, reference: order.reference },
+    customer,
+    items: items.filter((item) => item.orderId === order.id),
+  }));
 }

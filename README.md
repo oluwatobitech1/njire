@@ -38,7 +38,8 @@ You need a GitHub repository holding these files, a Netlify account and a Postgr
 | `AUTH_SECRET` | Random value 2 |
 | `PREVIEW_MODE` | `yes` |
 
-4. Deploy. The build creates the tables, then publishes the site.
+4. Deploy. When it is live, sign up and press **Add sample data** on the home page to fill the screens with made-up orders. The button exists only on test sites.
+   The build creates the tables, then publishes the site.
 
 Use a new database, new secrets and `PREVIEW_MODE=no` for the real launch. A test site lets anyone sign up with any email address.
 The worker does not run on Netlify. Nothing on the site needs it yet; from stage 4 it needs its own always-on host.
@@ -52,7 +53,8 @@ The worker does not run on Netlify. Nothing on the site needs it yet; from stage
 | Folder | What it holds |
 | --- | --- |
 | `src/app` | Pages and API routes |
-| `src/components` | Shared parts of the screens |
+| `src/components/ui` | The component system: panels, tables, status labels, dialogs, menus, messages, charts and icons |
+| `src/components` | Parts built from it, such as the app frame and forms |
 | `src/db` | Database access and typed tables |
 | `src/lib` | Settings, sign-in, encryption and money formatting |
 | `src/services` | Business rules: prices, orders, approvals and stock |

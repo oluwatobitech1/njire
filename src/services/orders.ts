@@ -158,3 +158,15 @@ export async function saveOrder(tx: Tx, input: SaveOrder): Promise<SavedOrder> {
     totalKobo: order.totalKobo,
   };
 }
+
+/** The next step staff may record by hand. Payment steps are never in this list. */
+export const nextStep = { paid: "in_fulfilment", in_fulfilment: "delivered" } as const;
+
+/** Moves a paid order forward one step. Tapping twice, or from an old page, changes nothing. */
+export async function advanceOrder(tx: Tx, input: { workspaceId: string; orderId: string; to: "in_fulfilment" | "delivered"; actor: string }) {
+  const order = await lockOrder(tx, input.orderId);
+  if (!(order.status in nextStep) || nextStep[order.status as keyof typeof nextStep] !== input.to) return false;
+  await tx.update(orders).set({ status: input.to, updatedAt: new Date() }).where(eq(orders.id, order.id));
+  await audit(tx, { workspaceId: input.workspaceId, actor: input.actor, action: `order.${input.to}`, target: order.id });
+  return true;
+}

@@ -21,3 +21,16 @@ export function parsePhone(text: string): string | null {
   if (clean.startsWith("+234")) return /^\+234[789]\d{9}$/.test(clean) ? clean : null;
   return /^\+[1-9]\d{7,14}$/.test(clean) ? clean : null;
 }
+
+export const formatDate = (date: Date, timeZone: string) =>
+  date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
+
+/** "5 minutes ago", for recent events. */
+export function timeAgo(date: Date, now = Date.now()) {
+  const minutes = Math.max(0, Math.round((now - date.getTime()) / 60_000));
+  const unit = (n: number, name: string) => `${n} ${name}${n === 1 ? "" : "s"} ago`;
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return unit(minutes, "minute");
+  if (minutes < 1440) return unit(Math.floor(minutes / 60), "hour");
+  return unit(Math.floor(minutes / 1440), "day");
+}

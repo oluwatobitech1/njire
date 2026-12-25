@@ -9,7 +9,7 @@ export type ImportState = { message?: string; errors?: RowError[] };
 export function ImportForm({ action }: { action: (state: ImportState, form: FormData) => Promise<ImportState> }) {
   const [state, submit, pending] = useActionState(action, {});
   return (
-    <form action={submit} className="max-w-xl space-y-5">
+    <form action={submit} className="space-y-5">
       <div>
         <label htmlFor="file" className="mb-1.5 block font-medium">
           CSV file
@@ -20,7 +20,7 @@ export function ImportForm({ action }: { action: (state: ImportState, form: Form
         {pending ? "Checking…" : "Upload products"}
       </button>
       <div aria-live="polite">
-        {state.message && <p className="font-medium text-brand">{state.message}</p>}
+        {state.message && <p className="rounded-md bg-brand-soft px-3 py-2 font-medium text-brand-dark">{state.message}</p>}
         {state.errors && (
           <>
             <p className="font-medium text-danger">Nothing was uploaded. Fix these rows, then upload the file again.</p>

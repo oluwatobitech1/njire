@@ -1,20 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f6f7f2;
-  --color-ink: #16241d;
+  --color-canvas: #f4f6f3;
+  --color-surface: #ffffff;
+  --color-ink: #14231b;
   --color-muted: #55645b;
-  --color-line: #d5dbd1;
+  --color-line: #dbe1da;
   --color-brand: #0b6b46;
   --color-brand-dark: #075236;
+  --color-brand-soft: #e2f0e7;
+  --color-forest: #0f2a1f;
+  --color-forest-raised: #1b3d2e;
+  --color-forest-text: #b9cbc0;
+  --color-warn: #7a4e00;
+  --color-warn-soft: #fcefd2;
   --color-danger: #b3261e;
-  --color-brand-soft: #dcebdd;
+  --color-danger-soft: #fbe8e6;
+  --color-info: #1c5688;
+  --color-info-soft: #e4eef7;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+}
+
 body {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+dialog::backdrop {
+  background: rgb(15 42 31 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

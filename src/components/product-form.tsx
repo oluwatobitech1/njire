@@ -10,7 +10,7 @@ type Props = { action: (state: FormState, form: FormData) => Promise<FormState>;
 
 export function ProductForm({ action, product }: Props) {
   return (
-    <Form action={action} className="max-w-xl">
+    <Form action={action}>
       <Field label="Product name" name="name" defaultValue={product?.name} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Price (₦)" name="price" inputMode="decimal" defaultValue={product?.price} />

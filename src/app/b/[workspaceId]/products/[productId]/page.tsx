@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { OwnerOnly, Page } from "@/components/page";
+import { OwnerOnly, Page, Panel } from "@/components/ui/panel";
 import { ProductForm } from "@/components/product-form";
 import { koboToInput } from "@/lib/format";
 import { inWorkspace } from "@/lib/session";
 import { listProducts } from "@/services/catalogue";
 import { saveProduct } from "../actions";
+
+export const metadata = { title: "Edit product" };
 
 export default async function EditProduct({ params }: PageProps<"/b/[workspaceId]/products/[productId]">) {
   const { workspaceId, productId } = await params;
@@ -16,7 +18,8 @@ export default async function EditProduct({ params }: PageProps<"/b/[workspaceId
   }));
   if (!product) notFound();
   return (
-    <Page title={product.name}>
+    <Page back={{ href: `/b/${workspaceId}/products`, label: "Products" }} title={product.name}>
+      <Panel className="max-w-2xl">
       {owner ? (
         <ProductForm
           action={saveProduct.bind(null, workspaceId, productId)}
@@ -33,6 +36,7 @@ export default async function EditProduct({ params }: PageProps<"/b/[workspaceId
       ) : (
         <OwnerOnly />
       )}
+      </Panel>
     </Page>
   );
 }
